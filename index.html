@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoML en salud: oportunidades y límites · UC Cursos de Verano</title>
+<style id="gl-design-system-variables">
+:root{
+  --cream:#F1E8DB; --cream-2:#F5EDE1; --navy:#2E2E86; --navy-deep:#25255f;
+  --gold:#F2B705; --gold-soft:#FBE3A1; --peach:#F7C8A0; --peach-soft:#FADFC4;
+  --orange:#E8833A; --ink:#20203a; --red:#C94F4F; --green:#3A9D6B;
+  --shadow:0 18px 40px -20px rgba(46,46,134,.45);
+}
+</style>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap");
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--cream);font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;background:var(--cream);overflow:hidden;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:60px 72px;display:none;flex-direction:column}
+.slide.active{display:flex}
+
+.eyebrow{font-family:"Playfair Display",Georgia,serif;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;font-size:15px;margin-bottom:6px}
+h1.slide-title{font-family:"Playfair Display",Georgia,serif;font-weight:900;color:var(--navy);text-transform:uppercase;font-size:38px;line-height:1.05;letter-spacing:.01em;margin-bottom:6px}
+.slide-body{font-size:21px;line-height:1.5;color:#2b2b3d}
+.slide-body p{margin-bottom:14px}
+.lead{font-size:23px}
+strong{color:var(--navy-deep)}
+.hl-gold{color:var(--navy-deep);font-weight:700;background:linear-gradient(transparent 62%, var(--gold-soft) 62%)}
+.hl-peach{color:var(--navy-deep);font-weight:700;background:linear-gradient(transparent 62%, var(--peach-soft) 62%)}
+em.key{color:var(--orange);font-style:normal;font-weight:700}
+
+/* ---- animaciones ---- */
+@keyframes riseIn{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
+@keyframes popIn{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes fromLeft{0%{opacity:0;transform:translateX(-90px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes fromRight{0%{opacity:0;transform:translateX(90px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.slide.active [data-anim]{opacity:0;animation:.6s cubic-bezier(.2,.7,.3,1) 0s 1 normal forwards riseIn}
+.slide.active [data-anim="fade"]{animation-name:fadeIn}
+.slide.active [data-anim="pop"]{animation-name:popIn}
+.slide.active [data-anim="left"]{animation-name:fromLeft;animation-duration:.75s}
+.slide.active [data-anim="right"]{animation-name:fromRight;animation-duration:.75s}
+.slide.active [data-anim][data-d="1"]{animation-delay:.10s}
+.slide.active [data-anim][data-d="2"]{animation-delay:.22s}
+.slide.active [data-anim][data-d="3"]{animation-delay:.34s}
+.slide.active [data-anim][data-d="4"]{animation-delay:.46s}
+.slide.active [data-anim][data-d="5"]{animation-delay:.58s}
+.slide.active [data-anim][data-d="6"]{animation-delay:.70s}
+.slide.active [data-anim][data-d="7"]{animation-delay:.82s}
+
+/* ---- PORTADA ---- */
+#portada{padding:0}
+#portada .bg {
+    position: absolute;
+    inset: 0;
+    background: url("FONDO_PORTADA.png") center center/cover no-repeat;
+}
+#portada .veil{position:absolute;inset:0;background:linear-gradient(105deg, rgba(241,232,219,.92) 0%, rgba(241,232,219,.55) 42%, rgba(241,232,219,0) 66%)}
+#portada .content{position:relative;z-index:2;padding:60px 80px;height:100%;display:flex;flex-direction:column}
+.p-eyebrow{font-family:"Playfair Display",Georgia,serif;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;font-size:20px}
+.p-title{font-family:"Playfair Display",Georgia,serif;font-weight:900;color:var(--navy);text-transform:uppercase;font-size:58px;line-height:1.03;margin-top:96px;max-width:760px;text-shadow:0 2px 0 rgba(255,255,255,.35)}
+.p-title .amp{color:var(--orange)}
+.p-sub{font-family:"Playfair Display",Georgia,serif;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-size:25px;margin-top:22px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.p-meta{margin-top:10px;font-size:17px;color:var(--navy-deep);font-weight:600}
+.p-logo{position:absolute;left:80px;bottom:52px;display:flex;align-items:center;gap:16px;z-index:3}
+.p-logo .uc{font-family:"Playfair Display",Georgia,serif;font-size:50px;color:var(--navy);line-height:1}
+.p-logo .bar{width:3px;height:48px;background:var(--gold)}
+.p-logo .cv{font-family:Inter,sans-serif;color:var(--navy-deep);font-weight:700;font-size:20px;line-height:1.1}
+
+/* ---- ÍNDICE ---- */
+.toc-grid{display:flex;flex-direction:column;gap:12px;margin-top:18px;max-width:1000px}
+.toc-item{display:flex;align-items:center;gap:18px;padding:15px 20px;border-radius:14px;cursor:pointer;transition:background .2s,transform .2s;background:rgba(255,255,255,.55)}
+.toc-item:hover{background:#fff;transform:translateX(5px);box-shadow:var(--shadow)}
+.toc-num{font-family:"Playfair Display",Georgia,serif;color:#fff;background:var(--navy);width:46px;height:46px;flex:0 0 46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.toc-item:nth-child(2n) .toc-num{background:var(--gold);color:var(--navy)}
+.toc-txt b{display:block;color:var(--navy);font-size:21px;font-family:Inter,sans-serif}
+.toc-txt span{font-size:15.5px;color:#55556a}
+.toc-mins{margin-left:auto;font-size:14px;color:#fff;background:var(--navy-deep);padding:5px 14px;border-radius:20px;white-space:nowrap}
+.toc-item:nth-child(2n) .toc-mins{background:var(--orange)}
+
+/* ---- callouts (describir/predecir, params) ---- */
+.two-col{display:flex;gap:24px;align-items:stretch;margin-top:14px;flex:1}
+.callout{border-radius:22px;padding:26px 30px;flex:1;position:relative;box-shadow:var(--shadow);border:3px solid var(--navy)}
+.callout.gold{background:var(--gold-soft)}
+.callout.peach{background:var(--peach)}
+.callout.tilt-l{transform:rotate(-2.2deg)}
+.callout.tilt-r{transform:rotate(2.2deg)}
+@keyframes cardLeft{0%{opacity:0;transform:translateX(-90px) rotate(-2.2deg)}100%{opacity:1;transform:translateX(0) rotate(-2.2deg)}}
+@keyframes cardRight{0%{opacity:0;transform:translateX(90px) rotate(2.2deg)}100%{opacity:1;transform:translateX(0) rotate(2.2deg)}}
+.slide.active .callout.tilt-l{opacity:0;animation:.75s cubic-bezier(.2,.7,.3,1) .2s 1 normal forwards cardLeft}
+.slide.active .callout.tilt-r{opacity:0;animation:.75s cubic-bezier(.2,.7,.3,1) .38s 1 normal forwards cardRight}
+.callout h3{font-family:"Playfair Display",Georgia,serif;text-transform:uppercase;font-size:27px;margin-bottom:6px;color:var(--navy)}
+.callout .sub{color:var(--navy);font-weight:700;font-size:20px;margin-bottom:10px}
+.callout p{color:#33334a;font-size:19px;line-height:1.4}
+.callout .tag{position:absolute;top:-14px;left:24px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 14px;border-radius:20px}
+.callout.peach .tag{background:var(--orange)}
+.arrow-mid{align-self:center;color:var(--navy);font-size:44px;font-weight:900}
+
+/* ---- roadmap ---- */
+.road{display:flex;flex-direction:column;gap:12px;margin-top:16px;flex:1}
+.road-row{display:flex;align-items:center;gap:20px;background:#fff;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);border-left:0}
+.road-row .rn{font-family:"Playfair Display",Georgia,serif;font-size:30px;color:#fff;background:var(--navy);min-width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 52px}
+.road-row:nth-child(2n) .rn{background:var(--gold);color:var(--navy)}
+.road-row b{color:var(--navy);font-size:20px}
+.road-row .rd{font-size:16px;color:#55556a;margin-top:2px}
+.road-row .rt{margin-left:auto;font-size:15px;color:#fff;background:var(--orange);padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+/* ---- dividers ---- */
+.slide.divider{justify-content:center;align-items:flex-start}
+.divider .block-tag{font-family:"Playfair Display",Georgia,serif;color:var(--gold);font-size:120px;letter-spacing:.05em;line-height:.9}
+.divider h1{font-family:"Playfair Display",Georgia,serif;color:var(--navy);text-transform:uppercase;font-size:56px;line-height:1.05;margin:8px 0 16px}
+.divider .mins{display:inline-block;background:var(--navy);color:#fff;font-family:Inter,sans-serif;padding:7px 20px;border-radius:30px;font-size:18px}
+.divider .bar-deco{width:180px;height:14px;margin:24px 0 0;background:repeating-linear-gradient(90deg,var(--gold) 0 4px,transparent 4px 10px)}
+
+/* ---- grids de cards (oportunidades/límites) ---- */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:16px;margin-top:16px;flex:1}
+.mini{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;border-top:7px solid var(--gold)}
+.mini .mh{display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.mini .mi{width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;flex:0 0 38px}
+.mini h4{font-family:Inter,sans-serif;color:var(--navy);font-size:18px;font-weight:700}
+.mini p{font-size:15.5px;line-height:1.38;color:#44445a}
+.grid6.risk .mini{border-top-color:var(--red)}
+.grid6.risk .mini .mi{background:#f6dede}
+
+/* ---- regla de oro ---- */
+.quote-box{background:var(--navy);color:#fff;border-radius:20px;padding:30px 40px;box-shadow:var(--shadow);margin-top:8px}
+.quote-box p{font-family:"Playfair Display",Georgia,serif;font-size:26px;line-height:1.35}
+.quote-box .q{color:var(--gold);font-size:44px;line-height:0;vertical-align:-14px;margin-right:6px}
+.split-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px;flex:1}
+.sc{background:#fff;border-radius:16px;padding:22px 26px;box-shadow:var(--shadow)}
+.sc.m{border-top:7px solid var(--navy)}
+.sc.h{border-top:7px solid var(--gold)}
+.sc h4{font-family:"Playfair Display",Georgia,serif;text-transform:uppercase;color:var(--navy);font-size:20px;margin-bottom:12px}
+.sc ul{list-style:none}
+.sc li{position:relative;padding-left:28px;margin-bottom:10px;font-size:18px;line-height:1.35;color:#33334a}
+.sc.m li::before{content:"⚙";position:absolute;left:0;top:0;color:var(--navy)}
+.sc.h li::before{content:"★";position:absolute;left:0;top:0;color:var(--gold)}
+
+/* ---- mapa herramientas ---- */
+.map2{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-top:16px;flex:1}
+.map-panel{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:var(--shadow)}
+.map-panel.cloud{background:rgba(46,46,134,.06)}
+.map-panel h4{font-family:"Playfair Display",Georgia,serif;text-transform:uppercase;color:var(--navy);font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.tool-row{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid #efe7d9;font-size:16.5px}
+.tool-row:last-child{border-bottom:0}
+.tool-row b{color:var(--navy);font-size:17px;min-width:118px}
+.tool-row .d{color:#55556a;font-size:14.5px}
+.tool-row.star{background:var(--gold-soft);margin:0 -12px;padding:8px 12px;border-radius:8px;border-bottom:0}
+.star-badge{color:var(--gold);font-weight:900}
+
+/* ---- tarjetas herramienta detalladas ---- */
+.tool-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px;flex:1}
+.tcard{background:#fff;border-radius:16px;padding:22px 26px;box-shadow:var(--shadow);border-top:8px solid var(--gold)}
+.tcard.b{border-top-color:var(--orange)}
+.tcard h3{font-family:"Playfair Display",Georgia,serif;color:var(--navy);text-transform:uppercase;font-size:22px;margin-bottom:4px}
+.tcard .meta{font-size:14px;color:#77778c;margin-bottom:12px;font-weight:600}
+.feat{margin-bottom:11px}
+.feat b{display:block;color:var(--navy);font-size:16.5px}
+.feat p{font-size:15px;color:#44445a;line-height:1.35}
+.solo-card{max-width:960px;margin-top:16px}
+.solo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:8px}
+
+/* ---- tabla comparativa ---- */
+.ctable{margin-top:16px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);font-size:16px}
+.ctable table{width:100%;border-collapse:collapse;background:#fff}
+.ctable th,.ctable td{padding:11px 14px;text-align:center;border-bottom:1px solid #eee6d8}
+.ctable thead th{background:var(--navy);color:#fff;font-family:Inter,sans-serif;font-weight:700;font-size:16px}
+.ctable thead th.star{background:var(--navy-deep)}
+.ctable tbody td:first-child{text-align:left;font-weight:700;color:var(--navy);background:#faf5ec}
+.ctable td.hi{background:var(--gold-soft);font-weight:600}
+.ctable tr:last-child td{border-bottom:0}
+.rule-note{background:var(--gold-soft);border-radius:12px;padding:14px 20px;margin-top:16px;font-size:18px;color:#33334a}
+
+/* ---- colab ---- */
+.colab-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;margin-top:16px;flex:1}
+.steps4{display:flex;flex-direction:column;gap:13px}
+.cstep{display:flex;gap:16px;align-items:flex-start}
+.cstep .cn{font-family:"Playfair Display",Georgia,serif;font-size:26px;color:var(--gold);min-width:40px;line-height:1.1}
+.cstep b{color:var(--navy);font-size:18px}
+.cstep p{font-size:15.5px;color:#44445a;line-height:1.35}
+.cstep code{background:#f0ece2;padding:1px 7px;border-radius:5px;font-size:14px;color:var(--navy-deep)}
+.code-box{background:#1e1e35;border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);color:#e8e8f5;font-family:"Courier New",monospace;font-size:16px;line-height:1.6}
+.code-box .cm{color:#8a8ac0}
+.code-box .kw{color:var(--gold)}
+.code-box .fn{color:#7fd6a8}
+.colab-btn{display:inline-flex;align-items:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:26px;padding:12px 26px;font-weight:700;font-size:17px;color:#3c4043;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);text-decoration:none;margin-top:16px;transition:transform .15s,box-shadow .15s}
+.colab-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+
+/* ---- checklist ---- */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:18px;flex:1}
+.chk{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:14px;padding:16px 20px;box-shadow:var(--shadow)}
+.chk .cb{width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 30px}
+.chk b{color:var(--navy);font-size:17px}
+.chk p{font-size:15px;color:#44445a;line-height:1.35}
+
+/* ---- gracias / kahoot ---- */
+#end{align-items:flex-start;justify-content:center}
+#end h1{font-family:"Playfair Display",Georgia,serif;color:var(--navy);text-transform:uppercase;font-size:60px;line-height:1.05}
+#end .sub{font-size:22px;color:var(--navy-deep);margin-top:14px;max-width:720px}
+.kahoot{display:inline-flex;align-items:center;gap:14px;background:var(--navy);color:#fff;border-radius:18px;padding:20px 30px;margin-top:30px;box-shadow:var(--shadow)}
+.kahoot .kt{font-family:"Playfair Display",Georgia,serif;font-size:24px;color:var(--gold)}
+.kahoot .kd{font-size:16px;opacity:.9}
+
+/* ---- ciclo de vida interactivo ---- */
+.cycle-flow{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.cycle-row{display:flex;gap:10px;align-items:stretch;justify-content:center}
+.node{flex:1;max-width:200px;background:#fff;border-radius:12px;padding:12px 12px;box-shadow:var(--shadow);cursor:pointer;text-align:center;border:2px solid transparent;transition:transform .18s,border-color .18s;position:relative}
+.node:hover{transform:translateY(-3px)}
+.node .nn{font-family:"Playfair Display",Georgia,serif;font-size:15px;color:var(--gold);font-weight:900}
+.node .nt{font-size:15px;font-weight:700;color:var(--navy);line-height:1.2;margin-top:2px}
+.node.human{background:var(--gold-soft)}
+.node.active{border-color:var(--navy);transform:translateY(-3px)}
+.node.loop{border-style:solid}
+.flow-arrow{align-self:center;color:var(--navy);font-size:22px;font-weight:900;opacity:.55}
+.cycle-detail{background:#fff;border-radius:14px;padding:18px 24px;box-shadow:var(--shadow);margin-top:16px;min-height:96px;border-left:8px solid var(--gold)}
+.cycle-detail h4{font-family:"Playfair Display",Georgia,serif;color:var(--navy);text-transform:uppercase;font-size:19px;margin-bottom:6px}
+.cycle-detail p{font-size:18px;line-height:1.4;color:#33334a}
+.cycle-hint{font-size:14px;color:#77778c;text-align:center;margin-top:8px}
+.loop-badge{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---- chrome de navegación ---- */
+#dots{position:fixed;z-index:50;left:0;right:0;bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 90px;pointer-events:none}
+#dots .dot{pointer-events:auto;cursor:pointer;width:9px;height:9px;border-radius:50%;background:rgba(46,46,134,.28);transition:.3s}
+#dots .dot:hover{background:rgba(46,46,134,.6);transform:scale(1.25)}
+#dots .dot.active{width:24px;border-radius:6px;background:var(--gold)}
+.edge{position:fixed;z-index:55;top:50%;transform:translateY(-50%);cursor:pointer;user-select:none;color:var(--navy);opacity:.32;font-size:52px;line-height:1;transition:opacity .2s,transform .2s;width:60px;text-align:center}
+.edge:hover{opacity:.9}
+#edgePrev{left:6px}#edgeNext{right:6px}
+#edgePrev:hover{transform:translateY(-50%) translateX(-4px)}
+#edgeNext:hover{transform:translateY(-50%) translateX(4px)}
+#counter{position:fixed;top:14px;left:18px;z-index:60;color:#6a6a80;font-size:14px;letter-spacing:.05em}
+#progress{position:fixed;top:0;left:0;height:5px;background:var(--gold);z-index:60;transition:width .3s}
+#homeBtn{position:fixed;top:12px;right:14px;z-index:60;cursor:pointer;background:rgba(46,46,134,.85);color:#fff;border:none;border-radius:20px;padding:7px 15px;font-family:Inter,sans-serif;font-size:14px}
+#homeBtn:hover{background:var(--navy)}
+#block-indicator{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:200;background:var(--navy);color:var(--gold);font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:4px 22px;border-radius:0 0 10px 10px;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:opacity .3s;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<button id="homeBtn">☰ Índice</button>
+<div id="block-indicator"></div>
+<div id="progress"></div>
+<div id="counter"></div>
+
+<div class="stage-wrap">
+<div id="stage">
+
+<!-- ===== 1 · PORTADA ===== -->
+<section class="slide active" data-title="Portada">
+  <div id="portada" style="position:absolute;inset:0;">
+    <div class="bg"></div>
+    <div class="veil"></div>
+    <div class="content">
+      <div class="p-eyebrow" data-anim data-d="1">LA.2.4 · Inteligencia Artificial en Estudios Clínicos</div>
+      <div class="p-title" data-anim data-d="2">AutoML en salud<br><span class="amp">oportunidades</span> y límites</div>
+      <div class="p-sub" data-anim data-d="3">Iván Rivero Zazo</div>
+    </div>
+    <div class="p-logo" data-anim data-d="5">
+      <div class="uc">UC</div><div class="bar"></div>
+      <div class="cv">Cursos de<br>Verano</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 · ÍNDICE ===== -->
+<section class="slide" data-title="Índice">
+  <h1 class="slide-title" data-anim>Índice</h1>
+  <div class="toc-grid">
+    <div class="toc-item" data-goto="b1" data-anim data-d="1">
+      <div class="toc-num">1</div>
+      <div class="toc-txt"><b>Fundamentos</b><span>Ciclo de vida del dato e hiperparámetros: el problema que AutoML resuelve</span></div>
+      
+    </div>
+    <div class="toc-item" data-goto="b2" data-anim data-d="2">
+      <div class="toc-num">2</div>
+      <div class="toc-txt"><b>¿Qué es AutoML?</b><span>Qué automatiza, sus oportunidades y sus límites en un contexto clínico</span></div>
+      
+    </div>
+    <div class="toc-item" data-goto="b3" data-anim data-d="3">
+      <div class="toc-num">3</div>
+      <div class="toc-txt"><b>Herramientas</b><span>Panorama, comparativa y mi recomendación: H2O AutoML y AutoGluon</span></div>
+      
+    </div>
+    <div class="toc-item" data-goto="b4" data-anim data-d="4">
+      <div class="toc-num">4</div>
+      <div class="toc-txt"><b>Práctica en Colab</b><span>Demo con el dataset de diabetes + vuestro turno con otro dataset</span></div>
+      
+    
+  </div>
+</section>
+
+
+
+
+<!-- ===== DIVIDER · BLOQUE 1 ===== -->
+<section class="slide divider" id="b1-div" data-title="Bloque 1" data-block="1 · Fundamentos">
+  <div class="block-tag" data-anim>01</div>
+  <h1 data-anim data-d="1">Fundamentos</h1>
+  <span class="mins" data-anim data-d="2">El ciclo del dato y los hiperparámetros: el problema que AutoML resuelve</span>
+  <div class="bar-deco" data-anim data-d="3"></div>
+</section>
+
+<section class="slide" id="ciclo" data-title="Ciclo de vida del dato" data-block="1 · Fundamentos">
+  <style>
+    /* Estilos específicos para el diagrama circular */
+    #ciclo .lifecycle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    #ciclo .node {
+      background: #ebf3fa;
+      border: 1px solid #99badf;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      color: #1a4a7b;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: transform 0.2s, background 0.2s;
+      padding: 8px;
+      line-height: 1.25;
+    }
+    #ciclo .node:hover {
+      background: #dbeaf7;
+      transform: translateY(-2px);
+    }
+    #ciclo .node.human {
+      width: 130px;
+      height: 60px;
+      position: relative;
+    }
+    #ciclo .loop-box {
+      width: 600px;
+      height: 350px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      position: relative;
+      background: #fdfdfd;
+    }
+    #ciclo .node.loop {
+      position: absolute;
+      width: 130px;
+      height: 60px;
+      z-index: 2;
+      margin: 0;
+    }
+    
+    /* Posiciones exactas dentro de la caja del bucle */
+    #ciclo .node.prep { top: 145px; left: 15px; }
+    #ciclo .node.ing  { top: 25px; left: 165px; }
+    #ciclo .node.sel  { top: 25px; left: 315px; }
+    #ciclo .node.entr { top: 145px; left: 455px; }
+    #ciclo .node.aju  { top: 265px; left: 315px; }
+    #ciclo .node.eva  { top: 265px; left: 165px; }
+
+    #ciclo .loop-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #555;
+      font-size: 15px;
+      z-index: 1;
+    }
+    #ciclo .flow-arrow {
+      color: #888;
+      font-size: 24px;
+    }
+    #ciclo .nn { display: none; } /* Ocultamos los números para igualar la imagen */
+  </style>
+
+  
+  <h1 class="slide-title" data-anim data-d="1">El ciclo de vida del dato en un proyecto de ML</h1>
+  
+  <div class="lifecycle-wrapper" data-anim data-d="2">
+    <div class="node human" data-step="0">
+      <div class="nt">Recogida<br>de datos</div>
+    </div>
+    
+    <div class="flow-arrow">➔</div>
+    
+    <div class="loop-box">
+      <div class="loop-text">Ciclo iterativo<br>de entrenamiento</div>
+      
+      <div class="node loop prep" data-step="1"><div class="nt">Preprocesado<br>de datos</div></div>
+      <div class="node loop ing" data-step="2"><div class="nt">Ingeniería de<br>características</div></div>
+      <div class="node loop sel" data-step="3"><div class="nt">Selección de<br>algoritmo</div></div>
+      <div class="node loop entr" data-step="4"><div class="nt">Entrenamiento<br>del modelo</div></div>
+      <div class="node loop aju" data-step="5"><div class="nt">Ajuste de<br>hiperparámetros</div></div>
+      <div class="node loop eva" data-step="6"><div class="nt">Evaluación<br>del modelo</div></div>
+      
+      <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:1;" pointer-events="none">
+        <defs>
+          <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#888" />
+          </marker>
+        </defs>
+        <path d="M 80 145 Q 80 55, 155 55" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path d="M 295 55 L 305 55" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path d="M 445 55 Q 520 55, 520 135" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path d="M 520 205 Q 520 295, 455 295" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path d="M 315 295 L 305 295" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path d="M 165 295 Q 80 295, 80 215" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+      </svg>
+    </div>
+    
+    <div class="flow-arrow">➔</div>
+    
+    <div class="node human" data-step="7">
+      <div class="nt">Predicción</div>
+    </div>
+  </div>
+
+  <div class="cycle-detail" id="cycleDetail" data-anim data-d="3">
+    <h4 id="cdTitle">Recogida de datos <span class="loop-badge" id="cdBadge" style="display:none;">bucle iterativo</span></h4>
+    <p id="cdText">Reunir los datos crudos de sus fuentes: historia clínica, laboratorio, imágenes, registros. Aquí se define la pregunta y la variable objetivo. La calidad, la representatividad y los sesgos nacen en este punto.</p>
+  </div>
+  
+ </section>
+ 
+ 
+ 
+ <section class="slide" id="automl-def" data-title="¿Qué es AutoML?" data-block="1 · Fundamentos">
+  <style>
+    /* Estilos específicos para la diapositiva de AutoML */
+    #automl-def .slide-title {
+	  font-family: "Playfair Display", Georgia, serif;
+	  color: var(--navy); /* Cambio aquí: usamos tu variable global */
+	  font-size: 36px;
+	  font-weight: 900;
+	  text-transform: uppercase;
+	  margin-bottom: 20px;
+	}
+    #automl-def .slide-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #333;
+      margin-bottom: 25px;
+    }
+    #automl-def .highlight-orange {
+      color: #e27d32;
+      font-weight: bold;
+    }
+    
+    /* Estilos del diagrama circular adaptados */
+    #automl-def .lifecycle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    #automl-def .node {
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      padding: 8px;
+      line-height: 1.25;
+    }
+    /* Nodos humanos (Azules) */
+    #automl-def .node.human {
+      background: #ebf3fa;
+      border: 1px solid #99badf;
+      color: #1a4a7b;
+      width: 130px;
+      height: 60px;
+      position: relative;
+    }
+    /* Nodos AutoML (Beige) */
+    #automl-def .node.loop.automl {
+      background: #f7ede0;
+      border: 1px solid #d4b58e;
+      color: #8a5a2a;
+      position: absolute;
+      width: 130px;
+      height: 60px;
+      z-index: 2;
+      margin: 0;
+    }
+    #automl-def .loop-box {
+      width: 600px;
+      height: 350px;
+      background: #fcfcfc;
+      border: 1px solid #eaeaea;
+      border-radius: 20px;
+      position: relative;
+    }
+    
+    /* Posiciones exactas dentro de la caja del bucle */
+    #automl-def .node.prep { top: 145px; left: 15px; }
+    #automl-def .node.ing  { top: 25px; left: 165px; }
+    #automl-def .node.sel  { top: 25px; left: 315px; }
+    #automl-def .node.entr { top: 145px; left: 455px; }
+    #automl-def .node.aju  { top: 265px; left: 315px; }
+    #automl-def .node.eva  { top: 265px; left: 165px; }
+
+    #automl-def .loop-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #8a5a2a; /* Mismo color que los bordes beige para darle coherencia */
+      font-size: 15px;
+      font-weight: 500;
+      z-index: 1;
+    }
+    #automl-def .flow-arrow {
+      color: #999;
+      font-size: 24px;
+    }
+  </style>
+
+  <h1 class="slide-title" data-anim data-d="1">AutoML - Automated Machine Learning</h1>
+  
+  <p class="slide-text" data-anim data-d="2">
+    <strong>AutoML</strong> automatiza precisamente ese <strong>bucle interior</strong> del ciclo. En vez de que un equipo pruebe combinaciones a mano durante días, AutoML explora muchas y te devuelve una tabla ordenada con los mejores modelos en minutos u horas.
+  </p>
+  
+  <div class="lifecycle-wrapper" data-anim data-d="3">
+    <div class="node human">
+      <div class="nt">Recogida<br>de datos</div>
+    </div>
+    
+    <div class="flow-arrow">➔</div>
+    
+    <div class="loop-box">
+      <div class="loop-text">Lo que automatiza<br>AutoML</div>
+      
+      <div class="node loop automl prep"><div class="nt">Preprocesado<br>de datos</div></div>
+      <div class="node loop automl ing"><div class="nt">Ingeniería de<br>características</div></div>
+      <div class="node loop automl sel"><div class="nt">Selección de<br>algoritmo</div></div>
+      <div class="node loop automl entr"><div class="nt">Entrenamiento<br>del modelo</div></div>
+      <div class="node loop automl aju"><div class="nt">Ajuste de<br>hiperparámetros</div></div>
+      <div class="node loop automl eva"><div class="nt">Evaluación<br>del modelo</div></div>
+      
+      <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:1;" pointer-events="none">
+        <defs>
+          <marker id="arrowhead-automl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#999" />
+          </marker>
+        </defs>
+        <path d="M 80 145 Q 80 55, 155 55" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+        <path d="M 295 55 L 305 55" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+        <path d="M 445 55 Q 520 55, 520 135" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+        <path d="M 520 205 Q 520 295, 455 295" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+        <path d="M 315 295 L 305 295" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+        <path d="M 165 295 Q 80 295, 80 215" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrowhead-automl)"/>
+      </svg>
+    </div>
+    
+    <div class="flow-arrow">➔</div>
+    
+    <div class="node human">
+      <div class="nt">Predicción</div>
+    </div>
+  </div>
+
+  <p class="slide-text" data-anim data-d="4">
+    <strong>Lo que sigue siendo humano:</strong> la <span class="highlight-orange">recogida de datos</span> al principio —de donde salen la calidad, la representatividad y los sesgos— y el <strong>uso de la predicción</strong> al final, que es la <strong>decisión clínica</strong>.
+  </p>
+</section>
+
+
+<!-- ===== 7 · PARÁMETROS VS HIPERPARÁMETROS ===== -->
+<section class="slide" data-title="Parámetros vs hiperparámetros" data-block="1 · Fundamentos">
+  <style>
+    /* Estilos para la línea de tiempo */
+    .pvh-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 25px auto;
+      background: #fcfcfc;
+      padding: 15px 30px;
+      border-radius: 12px;
+      border: 1px solid #eaeaea;
+    }
+    .pvh-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .pvh-badge {
+      background: var(--navy);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .pvh-step-body {
+      display: flex;
+      flex-direction: column;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+    .pvh-step-body strong { color: var(--navy); font-weight: 800;}
+    .pvh-step-body span { color: #666; font-size: 13px; }
+    .pvh-arrow { color: #999; font-size: 24px; font-weight: bold; }
+    .pvh-gear { color: var(--orange); }
+    .pvh-gear.slow { color: var(--gold); }
+    
+    /* Estilos para la caja de la ecuación */
+    .eq-box {
+      background: #ebf3fa;
+      border: 1px solid #99badf;
+      border-radius: 10px;
+      padding: 15px 25px;
+      margin: 25px auto 0;
+      text-align: center;
+      max-width: 850px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+    .eq-math {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 20px;
+      color: var(--navy-deep);
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .eq-box .param { color: var(--gold); font-size: 22px; }
+    .eq-box .hyper { color: var(--orange); font-size: 22px; }
+    .eq-note {
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      color: #444;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+  </style>
+
+  <h1 class="slide-title" data-anim data-d="1">Parámetros vs. hiperparámetros</h1>
+  
+  <div class="slide-body" data-anim data-d="2" style="max-width:1080px;margin-top:10px;font-size:19px;">
+    <p>La diferencia importa porque <span style="color:var(--orange); font-weight:bold;">lo que AutoML ajusta son los hiperparámetros</span>, no los parámetros.</p>
+  </div>
+
+  <div class="pvh-flow" data-anim data-d="3">
+    <div class="pvh-step s1">
+      <div class="pvh-badge" style="background:var(--orange)">1</div>
+      <div class="pvh-step-body"><strong>Antes</strong><span>Tú fijas los hiperparámetros</span></div>
+    </div>
+    <div class="pvh-arrow">→</div>
+    <div class="pvh-step s2">
+      <div class="pvh-badge">2</div>
+      <div class="pvh-step-body"><strong>Durante</strong><span>El modelo entrena con los datos</span></div>
+    </div>
+    <div class="pvh-arrow">→</div>
+    <div class="pvh-step s3">
+      <div class="pvh-badge" style="background:var(--gold)">3</div>
+      <div class="pvh-step-body"><strong>Resultado</strong><span>Emergen los parámetros</span></div>
+    </div>
+  </div>
+
+  <div class="two-col" data-anim data-d="4" style="justify-content:center;align-items:stretch;margin-top:0;">
+    <div class="callout gold tilt-l" style="max-width:460px;">
+      <span class="tag">Los aprende la máquina</span>
+      <h3>Parámetros</h3>
+      <div class="sub">Se ajustan solos durante el entrenamiento</div>
+      <p>Salen de los datos, no los tocas tú. Ej.: los <strong>pesos</strong> de una regresión, los <strong>cortes</strong> de un árbol.</p>
+    </div>
+    <div class="arrow-mid" data-anim="pop" data-d="5" style="display:flex;align-items:center;font-size:35px;font-weight:900;color:#999;padding:0 15px;">≠</div>
+    <div class="callout peach tilt-r" style="max-width:460px;">
+      <span class="tag" style="background:var(--orange)">Los eliges tú</span>
+      <h3 style="color:var(--orange)">Hiperparámetros</h3>
+      <div class="sub">Se fijan antes de entrenar</div>
+      <p>Condicionan <strong>CÓMO</strong> aprende el modelo. Ej.: profundidad de un árbol, ritmo de aprendizaje, nº de árboles.</p>
+    </div>
+  </div>
+
+  <div class="eq-box" data-anim data-d="6">
+    <div class="eq-math">
+      Función de Coste (Regresión Ridge) = 
+      &sum; (y - (<span class="param">w</span>x + <span class="param">b</span>))<sup>2</sup> + 
+      <span class="hyper">&lambda;</span> &sum; <span class="param">w</span><sup>2</sup>
+    </div>
+    <div class="eq-note">
+      <div><span class="param" style="font-weight:bold;">w, b</span> = <b>Parámetros</b><br>(pesos optimizados por el algoritmo)</div>
+      <div style="border-left: 1px solid #ccc; padding-left: 20px;"><span class="hyper" style="font-weight:bold;">&lambda; (Lambda)</span> = <b>Hiperparámetro</b><br>(penalización definida por ti o AutoML)</div>
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="slide" data-title="Hiperparámetros típicos" data-block="1 · Fundamentos">
+  <style>
+    /* Estilos para la cuadrícula de hiperparámetros */
+    .hp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 25px;
+      margin-bottom: 25px;
+    }
+    .hp-card {
+      background: #ffffff;
+      border: 1px solid #eaeaea;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Hover interactivo para la tarjeta clickeable */
+    label.hp-card.rf {
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    label.hp-card.rf:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(26, 74, 123, 0.15);
+      border-color: var(--navy);
+    }
+    
+    .hp-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .hp-card.rf::before { background: var(--navy); }
+    .hp-card.xgb::before { background: var(--orange); }
+    .hp-card.nn::before { background: var(--gold); }
+    .hp-card.prep::before { background: #6c757d; }
+
+    .hp-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hp-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hp-card.rf .hp-icon { background: #ebf3fa; color: var(--navy); }
+    .hp-card.xgb .hp-icon { background: #fdf0e6; color: var(--orange); }
+    .hp-card.nn .hp-icon { background: #fcf4db; color: var(--gold); }
+    .hp-card.prep .hp-icon { background: #f4f4f4; color: #6c757d; }
+
+    .hp-header h4 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 22px;
+      color: #333;
+    }
+    
+    .hp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hp-tag {
+      background: #f8f9fa;
+      border: 1px solid #e2e8f0;
+      color: #4a5568;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-family: "Inter", sans-serif;
+    }
+    .hp-tag span {
+      color: #a0aec0;
+      margin-right: 4px;
+      font-family: "Courier New", Courier, monospace;
+    }
+    
+    .hp-note {
+      background: #fcfcfc;
+      border-left: 4px solid var(--gold);
+      padding: 15px 20px;
+      border-radius: 0 8px 8px 0;
+      font-size: 18px;
+      line-height: 1.4;
+      color: #333;
+    }
+
+    /* Pista visual para hacer clic */
+    .click-hint {
+      font-size: 12px;
+      color: var(--navy);
+      text-align: right;
+      margin-top: 10px;
+      font-weight: bold;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; transform: translateX(-3px); }
+      100% { opacity: 0.6; }
+    }
+
+    /* SISTEMA MODAL INTERACTIVO */
+    #rf-modal-toggle { display: none; }
+    .rf-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .rf-modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+    .rf-modal-content {
+      position: relative;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+      border: 1px solid #eaeaea;
+      width: 900px;
+      transform: scale(0.95) translateY(20px);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    #rf-modal-toggle:checked ~ .rf-modal {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #rf-modal-toggle:checked ~ .rf-modal .rf-modal-content {
+      transform: scale(1) translateY(0);
+    }
+    .rf-modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #f4f4f4;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      color: #666;
+    }
+    .rf-modal-close:hover { background: #e0e0e0; color: #000; }
+  </style>
+
+  <input type="checkbox" id="rf-modal-toggle">
+
+  <h1 class="slide-title" data-anim data-d="1">Ejemplos tipicos de hiperparámetros</h1>
+  
+  <div class="hp-grid" data-anim data-d="2">
+    <label for="rf-modal-toggle" class="hp-card rf">
+      <div class="hp-header">
+        <div class="hp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="22" x2="12" y2="13"/><path d="M12 13V7l4-4"/><path d="M12 13v-3l-4-3"/><path d="M16 8l3-3"/><path d="M8 8L5 5"/></svg>
+        </div>
+        <h4>Random Forest</h4>
+      </div>
+      <div class="hp-tags">
+        <div class="hp-tag"><span>#</span>n_estimators</div>
+        <div class="hp-tag"><span>↕</span>max_depth</div>
+        <div class="hp-tag"><span>➗</span>min_samples_split</div>
+        <div class="hp-tag"><span>∑</span>max_features</div>
+      </div>
+      
+    </label>
+
+    <div class="hp-card xgb">
+      <div class="hp-header">
+        <div class="hp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h4>Gradient Boosting / XGBoost</h4>
+      </div>
+      <div class="hp-tags">
+        <div class="hp-tag"><span>η</span>Learning rate</div>
+        <div class="hp-tag"><span>#</span>Nº de iteraciones</div>
+        <div class="hp-tag"><span>λ</span>Regularización (L1/L2)</div>
+        <div class="hp-tag"><span>%</span>Subsampleo</div>
+      </div>
+    </div>
+
+    <div class="hp-card nn">
+      <div class="hp-header">
+        <div class="hp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </div>
+        <h4>Redes Neuronales</h4>
+      </div>
+      <div class="hp-tags">
+        <div class="hp-tag"><span>≡</span>Nº de capas ocultas</div>
+        <div class="hp-tag"><span>○</span>Neuronas por capa</div>
+        <div class="hp-tag"><span>Ø</span>Dropout rate</div>
+        <div class="hp-tag"><span>📦</span>Tamaño de lote (batch)</div>
+        <div class="hp-tag"><span>η</span>Learning rate</div>
+      </div>
+    </div>
+
+    <div class="hp-card prep">
+      <div class="hp-header">
+        <div class="hp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <h4>Pipelines de Preprocesado</h4>
+      </div>
+      <div class="hp-tags">
+        <div class="hp-tag"><span>?</span>Imputación de nulos</div>
+        <div class="hp-tag"><span>⚖</span>Escalado (MinMax/Standard)</div>
+        <div class="hp-tag"><span>±</span>Balanceo (SMOTE)</div>
+        <div class="hp-tag"><span>✂</span>Selección de variables</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hp-note" data-anim data-d="3">
+    Cada combinación matemática es <strong>un modelo distinto</strong>. Con solo unas pocas opciones por cada etiqueta, el "espacio de búsqueda" explota rápidamente a <span style="color:var(--orange); font-weight:bold;">decenas de miles de combinaciones posibles</span>.
+  </div>
+
+  <div class="rf-modal">
+    <label for="rf-modal-toggle" class="rf-modal-bg"></label>
+    <div class="rf-modal-content">
+      <label for="rf-modal-toggle" class="rf-modal-close">✕</label>
+      <h3 style="font-family:'Playfair Display',serif; color:var(--navy); margin-top:0; margin-bottom:25px;">Anatomía de los hiperparámetros en un Árbol</h3>
+      
+      <svg viewBox="0 0 950 400" style="width:100%; height:auto; font-family:'Inter', sans-serif;">
+        <path d="M 475 105 L 325 185" stroke="#ccc" stroke-width="3" fill="none" />
+        <path d="M 475 105 L 625 185" stroke="#ccc" stroke-width="3" fill="none" />
+        <path d="M 325 235 L 225 315" stroke="#ccc" stroke-width="3" fill="none" />
+        <path d="M 325 235 L 425 315" stroke="#ccc" stroke-width="3" fill="none" />
+        
+        <rect x="395" y="55" width="160" height="50" rx="8" fill="#1a4a7b" />
+        <text x="475" y="77" fill="white" font-size="14" font-weight="bold" text-anchor="middle">¿Edad > 65?</text>
+        <text x="475" y="93" fill="#a0c4e8" font-size="12" text-anchor="middle">Muestras: 100</text>
+        
+        <rect x="245" y="185" width="160" height="50" rx="8" fill="#e27d32" />
+        <text x="325" y="207" fill="white" font-size="14" font-weight="bold" text-anchor="middle">¿Glucosa > 140?</text>
+        <text x="325" y="223" fill="#fbd5b8" font-size="12" text-anchor="middle">Muestras: 45</text>
+        
+        <rect x="545" y="185" width="160" height="50" rx="8" fill="#b98a00" />
+        <text x="625" y="207" fill="white" font-size="14" font-weight="bold" text-anchor="middle">Alto Riesgo</text>
+        <text x="625" y="223" fill="#f7e1a0" font-size="12" text-anchor="middle">Muestras: 55</text>
+        
+        <rect x="145" y="315" width="160" height="50" rx="8" fill="#6c757d" />
+        <text x="225" y="337" fill="white" font-size="14" font-weight="bold" text-anchor="middle">Bajo Riesgo</text>
+        <text x="225" y="353" fill="#d0d4d9" font-size="12" text-anchor="middle">Muestras: 35</text>
+
+        <rect x="345" y="315" width="160" height="50" rx="8" fill="#b98a00" />
+        <text x="425" y="337" fill="white" font-size="14" font-weight="bold" text-anchor="middle">Alto Riesgo</text>
+        <text x="425" y="353" fill="#f7e1a0" font-size="12" text-anchor="middle">Muestras: 10</text>
+
+        <path d="M 725 55 Q 745 55 745 210 T 725 365" stroke="#1a4a7b" stroke-width="2" stroke-dasharray="5,5" fill="none"/>
+        <text x="760" y="205" fill="#1a4a7b" font-size="16" font-weight="bold">max_depth = 2</text>
+        <text x="760" y="225" fill="#666" font-size="12">Límite de niveles de</text>
+        <text x="760" y="240" fill="#666" font-size="12">crecimiento del árbol.</text>
+
+        <path d="M 235 210 Q 180 210 160 230" stroke="#e27d32" stroke-width="2" fill="none" marker-end="url(#arrow-orange)"/>
+        <defs>
+          <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#e27d32" />
+          </marker>
+        </defs>
+        <text x="110" y="170" fill="#e27d32" font-size="16" font-weight="bold" text-anchor="middle">min_samples_split</text>
+        <text x="110" y="190" fill="#666" font-size="12" text-anchor="middle">Mínimo de muestras (45)</text>
+        <text x="110" y="205" fill="#666" font-size="12" text-anchor="middle">requeridas para ramificar.</text>
+
+        <path d="M 385 80 Q 320 80 300 100" stroke="#b98a00" stroke-width="2" fill="none" marker-end="url(#arrow-gold)"/>
+        <defs>
+          <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#b98a00" />
+          </marker>
+        </defs>
+        <text x="230" y="55" fill="#b98a00" font-size="16" font-weight="bold" text-anchor="middle">max_features</text>
+        <text x="230" y="75" fill="#666" font-size="12" text-anchor="middle">Nº de variables aleatorias</text>
+        <text x="230" y="90" fill="#666" font-size="12" text-anchor="middle">evaluadas en este nodo.</text>
+
+        <g opacity="0.15" transform="translate(755, 60) scale(0.3)">
+          <rect x="0" y="0" width="100" height="30" rx="4" fill="#000"/>
+          <path d="M 50 30 L 20 60 M 50 30 L 80 60" stroke="#000" stroke-width="4"/>
+          <rect x="0" y="60" width="50" height="20" rx="4" fill="#000"/>
+          <rect x="60" y="60" width="50" height="20" rx="4" fill="#000"/>
+        </g>
+        <g opacity="0.15" transform="translate(795, 80) scale(0.3)">
+          <rect x="0" y="0" width="100" height="30" rx="4" fill="#000"/>
+          <path d="M 50 30 L 20 60 M 50 30 L 80 60" stroke="#000" stroke-width="4"/>
+          <rect x="0" y="60" width="50" height="20" rx="4" fill="#000"/>
+          <rect x="60" y="60" width="50" height="20" rx="4" fill="#000"/>
+        </g>
+        <text x="760" y="55" fill="#1a4a7b" font-size="16" font-weight="bold">n_estimators</text>
+        <text x="760" y="120" fill="#666" font-size="12">Cantidad de árboles</text>
+        <text x="760" y="135" fill="#666" font-size="12">del "bosque".</text>
+      </svg>
+    </div>
+  
+  </div>
+</section>
+
+
+
+<!-- ===== 9 · EL PROBLEMA: BÚSQUEDA ===== -->
+<section class="slide" data-title="El problema de la búsqueda" data-block="1 · Fundamentos">
+  <style>
+    .bsq{--bsq-red:var(--red,#D64545);--bsq-orange:var(--orange,#E07B39);
+         --bsq-green:var(--green,#2E9E6B);--bsq-navy:var(--navy,#2E2E86);
+         --bsq-gold:var(--gold,#C9A227);--bsq-ink:var(--ink,#2b2b2b);
+         --bsq-muted:var(--muted,#7a7a7a);width:100%;}
+    .bsq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px;}
+    .bsq-card{position:relative;background:#fff;border-radius:18px;padding:20px 20px 18px;
+      box-shadow:0 12px 30px rgba(0,0,0,.08);border-top:4px solid var(--c);
+      transition:transform .3s ease,box-shadow .3s ease;display:flex;flex-direction:column;}
+    .bsq-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(0,0,0,.14);}
+    .bsq-head{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+    .bsq-badge{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.06em;
+      text-transform:uppercase;color:#fff;background:var(--c);padding:5px 10px;border-radius:999px;}
+    .bsq-head h4{margin:0;font-size:18px;color:var(--bsq-ink);}
+    .bsq-viz{margin:12px 0 12px;background:#fbfbfd;border:1px solid rgba(0,0,0,.05);
+      border-radius:12px;padding:8px;}
+    .bsq-viz svg{display:block;width:100%;height:auto;}
+    .bsq-card p{margin:0;font-size:14.5px;line-height:1.5;color:var(--bsq-ink);}
+    .bsq-card p b{color:var(--c);}
+    .bsq-legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;
+      margin-top:14px;font-size:12.5px;color:var(--bsq-muted);}
+    .bsq-legend span{display:inline-flex;align-items:center;gap:6px;}
+    .bsq-dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+    .bsq-note{margin-top:20px;padding:18px 24px;border-radius:16px;
+      background:var(--bsq-navy);color:#fff;font-size:16px;line-height:1.55;
+      display:flex;align-items:center;gap:16px;}
+    .bsq-note .ic{flex:0 0 auto;width:40px;height:40px;border-radius:11px;
+      background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:var(--bsq-gold);}
+    .bsq-note strong.g{color:var(--bsq-gold);}
+    /* animación de aparición de puntos */
+    .bsq-pt{opacity:0;animation:bsq-pop .5s ease forwards;}
+    @keyframes bsq-pop{from{opacity:0;transform:scale(0);}to{opacity:1;transform:scale(1);}}
+    @media(max-width:900px){.bsq-grid{grid-template-columns:1fr;}}
+  </style>
+
+  <h1 class="slide-title" data-anim data-d="1">Cómo se eligen los hiperparámetros</h1>
+
+  <div class="bsq">
+    <div class="bsq-grid">
+
+      <!-- GRID SEARCH -->
+      <article class="bsq-card" data-anim data-d="2" style="--c:var(--bsq-red);">
+        <div class="bsq-head">
+          <span class="bsq-badge">Lento</span>
+          <h4>Grid Search</h4>
+        </div>
+        <div class="bsq-viz">
+          <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+            <!-- ejes -->
+            <line x1="24" y1="126" x2="188" y2="126" stroke="#ccc" stroke-width="1.5"/>
+            <line x1="24" y1="126" x2="24" y2="14" stroke="#ccc" stroke-width="1.5"/>
+            <!-- líneas de rejilla -->
+            <g stroke="#e6e6e6" stroke-width="1">
+              <line x1="56" y1="14" x2="56" y2="126"/><line x1="88" y1="14" x2="88" y2="126"/>
+              <line x1="120" y1="14" x2="120" y2="126"/><line x1="152" y1="14" x2="152" y2="126"/>
+              <line x1="24" y1="98" x2="188" y2="98"/><line x1="24" y1="70" x2="188" y2="70"/>
+              <line x1="24" y1="42" x2="188" y2="42"/>
+            </g>
+            <!-- puntos en cada cruce -->
+            <g fill="var(--bsq-red,#D64545)">
+              <circle class="bsq-pt" cx="56"  cy="98" r="4.5" style="animation-delay:.05s"/>
+              <circle class="bsq-pt" cx="88"  cy="98" r="4.5" style="animation-delay:.10s"/>
+              <circle class="bsq-pt" cx="120" cy="98" r="4.5" style="animation-delay:.15s"/>
+              <circle class="bsq-pt" cx="152" cy="98" r="4.5" style="animation-delay:.20s"/>
+              <circle class="bsq-pt" cx="56"  cy="70" r="4.5" style="animation-delay:.25s"/>
+              <circle class="bsq-pt" cx="88"  cy="70" r="4.5" style="animation-delay:.30s"/>
+              <circle class="bsq-pt" cx="120" cy="70" r="4.5" style="animation-delay:.35s"/>
+              <circle class="bsq-pt" cx="152" cy="70" r="4.5" style="animation-delay:.40s"/>
+              <circle class="bsq-pt" cx="56"  cy="42" r="4.5" style="animation-delay:.45s"/>
+              <circle class="bsq-pt" cx="88"  cy="42" r="4.5" style="animation-delay:.50s"/>
+              <circle class="bsq-pt" cx="120" cy="42" r="4.5" style="animation-delay:.55s"/>
+              <circle class="bsq-pt" cx="152" cy="42" r="4.5" style="animation-delay:.60s"/>
+            </g>
+          </svg>
+        </div>
+        <p><b>Lento.</b> Prueba todas las combinaciones de una rejilla. Exhaustivo, pero explota: la combinatoria crece sin control.</p>
+      </article>
+
+      <!-- RANDOM SEARCH -->
+      <article class="bsq-card" data-anim data-d="3" style="--c:var(--bsq-orange);">
+        <div class="bsq-head">
+          <span class="bsq-badge">Mejor</span>
+          <h4>Random Search</h4>
+        </div>
+        <div class="bsq-viz">
+          <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+            <line x1="24" y1="126" x2="188" y2="126" stroke="#ccc" stroke-width="1.5"/>
+            <line x1="24" y1="126" x2="24" y2="14" stroke="#ccc" stroke-width="1.5"/>
+            <g fill="var(--bsq-orange,#E07B39)">
+              <circle class="bsq-pt" cx="43"  cy="104" r="4.5" style="animation-delay:.05s"/>
+              <circle class="bsq-pt" cx="72"  cy="55"  r="4.5" style="animation-delay:.11s"/>
+              <circle class="bsq-pt" cx="61"  cy="88"  r="4.5" style="animation-delay:.17s"/>
+              <circle class="bsq-pt" cx="98"  cy="33"  r="4.5" style="animation-delay:.23s"/>
+              <circle class="bsq-pt" cx="115" cy="72"  r="4.5" style="animation-delay:.29s"/>
+              <circle class="bsq-pt" cx="88"  cy="112" r="4.5" style="animation-delay:.35s"/>
+              <circle class="bsq-pt" cx="140" cy="48"  r="4.5" style="animation-delay:.41s"/>
+              <circle class="bsq-pt" cx="158" cy="95"  r="4.5" style="animation-delay:.47s"/>
+              <circle class="bsq-pt" cx="132" cy="115" r="4.5" style="animation-delay:.53s"/>
+              <circle class="bsq-pt" cx="171" cy="30"  r="4.5" style="animation-delay:.59s"/>
+              <circle class="bsq-pt" cx="49"  cy="35"  r="4.5" style="animation-delay:.65s"/>
+              <circle class="bsq-pt" cx="122" cy="26"  r="4.5" style="animation-delay:.71s"/>
+            </g>
+          </svg>
+        </div>
+        <p><b>Mejor.</b> Muestrea combinaciones al azar. Sorprendentemente eficaz y más rápido que la rejilla completa.</p>
+      </article>
+
+      <!-- OPTIMIZACIÓN BAYESIANA -->
+      <article class="bsq-card" data-anim data-d="4" style="--c:var(--bsq-green);">
+        <div class="bsq-head">
+          <span class="bsq-badge">Inteligente</span>
+          <h4>Opt. bayesiana</h4>
+        </div>
+        <div class="bsq-viz">
+          <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+            <line x1="24" y1="126" x2="188" y2="126" stroke="#ccc" stroke-width="1.5"/>
+            <line x1="24" y1="126" x2="24" y2="14" stroke="#ccc" stroke-width="1.5"/>
+            <!-- zona prometedora -->
+            <ellipse cx="138" cy="52" rx="42" ry="34" fill="var(--bsq-green,#2E9E6B)" opacity="0.10"/>
+            <ellipse cx="138" cy="52" rx="26" ry="20" fill="var(--bsq-green,#2E9E6B)" opacity="0.14"/>
+            <!-- primeros intentos dispersos (exploración) -->
+            <g fill="#9bbfae">
+              <circle class="bsq-pt" cx="48"  cy="100" r="4" style="animation-delay:.05s"/>
+              <circle class="bsq-pt" cx="80"  cy="60"  r="4" style="animation-delay:.15s"/>
+              <circle class="bsq-pt" cx="70"  cy="110" r="4" style="animation-delay:.25s"/>
+            </g>
+            <!-- convergencia hacia la zona buena -->
+            <g fill="var(--bsq-green,#2E9E6B)">
+              <circle class="bsq-pt" cx="110" cy="70" r="4.5" style="animation-delay:.35s"/>
+              <circle class="bsq-pt" cx="128" cy="60" r="4.5" style="animation-delay:.45s"/>
+              <circle class="bsq-pt" cx="145" cy="58" r="5"   style="animation-delay:.55s"/>
+              <circle class="bsq-pt" cx="135" cy="46" r="5"   style="animation-delay:.65s"/>
+              <circle class="bsq-pt" cx="150" cy="45" r="5.5" style="animation-delay:.75s"/>
+            </g>
+            <!-- óptimo -->
+            <circle class="bsq-pt" cx="140" cy="50" r="6.5" fill="none"
+                    stroke="var(--bsq-gold,#C9A227)" stroke-width="2.5" style="animation-delay:.9s"/>
+          </svg>
+        </div>
+        <p><b>Inteligente.</b> Aprende de los intentos previos para probar zonas prometedoras. Es lo que muchos AutoML usan por debajo.</p>
+        <div class="bsq-legend" data-anim data-d="5">
+          <span><i class="bsq-dot" style="background:#9bbfae"></i> Exploración inicial</span>
+          <span><i class="bsq-dot" style="background:var(--bsq-green,#2E9E6B)"></i> Intentos guiados</span>
+          <span><i class="bsq-dot" style="border:2px solid var(--bsq-gold,#C9A227);background:transparent"></i> Mejor combinación</span>
+        </div>
+      </article>
+
+    </div>
+
+    
+
+    <!-- cierre -->
+    <div class="bsq-note" data-anim data-d="6">
+      
+      <div>
+        <strong class="g">Aquí entra AutoML:</strong> hace esta búsqueda por ti —prueba algoritmos, ajusta sus hiperparámetros y hasta combina modelos— y te devuelve una tabla ordenada con los mejores. Lo que a un equipo le llevaría días, en minutos u horas.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIVIDER · BLOQUE 2 ===== -->
+<section class="slide divider" id="b2-div" data-title="Bloque 2" data-block="2 · Oportunidades y límites">
+  <div class="block-tag" data-anim>02</div>
+  <h1 data-anim data-d="1">Ventajas y desventajas de usar AutoML</h1>
+  
+  <div class="bar-deco" data-anim data-d="3"></div>
+</section>
+
+<section class="slide" data-title="Oportunidades" data-block="2 · Oportunidades y límites">
+  <style>
+    /* Estilos COMPACTOS en tonos VERDES */
+    .opp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-width: 1000px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .opp-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #ffffff;
+      border: 1px solid #e0e6e0;
+      border-left: 5px solid #2d7d5a; /* Verde principal */
+      border-radius: 8px;
+      padding: 10px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .opp-item:hover {
+      transform: translateX(5px);
+      border-left-color: #38a169; /* Verde más brillante al hacer hover */
+    }
+    
+    .opp-icon {
+      background: #e6f4ef; /* Fondo verde muy suave */
+      color: #2d7d5a;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opp-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .opp-content h4 {
+      margin: 0 0 2px 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 19px;
+      color: #2d7d5a;
+    }
+    .opp-content p {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      color: #555;
+      line-height: 1.3;
+    }
+    .opp-content strong {
+      color: #222;
+    }
+  </style>
+
+  <div class="eyebrow" data-anim style="color:#2d7d5a; font-weight:bold;">Oportunidades</div>
+  <h1 class="slide-title" data-anim data-d="1" style="margin-bottom: 5px;">¿Qué gana un equipo de investigación con AutoML?</h1>
+  
+  <div class="opp-list">
+    <div class="opp-item" data-anim data-d="2">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Velocidad de iteración</h4>
+        <p>Obtienes una <strong>línea base sólida en minutos</strong>. Permite validar rápidamente hipótesis sin agotar meses de desarrollo técnico.</p>
+      </div>
+    </div>
+
+    <div class="opp-item" data-anim data-d="3">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Menor barrera de entrada</h4>
+        <p>El <strong>perfil clínico o investigador</strong> puede liderar experimentos y extraer valor de sus datos escribiendo apenas unas líneas de código.</p>
+      </div>
+    </div>
+
+    <div class="opp-item" data-anim data-d="4">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Buenas prácticas por defecto</h4>
+        <p>Integra validación cruzada rigurosa automáticamente, previniendo errores graves como la <strong>fuga de datos (data leakage)</strong>.</p>
+      </div>
+    </div>
+
+    <div class="opp-item" data-anim data-d="5">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Exploración exhaustiva</h4>
+        <p>Prueba familias de algoritmos y ensamblados complejos (<em>Stacking</em>) que <strong>un humano raramente configuraría a mano</strong> por falta de tiempo.</p>
+      </div>
+    </div>
+
+    <div class="opp-item" data-anim data-d="6">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Reproducibilidad científica</h4>
+        <p>El proceso completo queda auditado. Ante los mismos datos de entrada, se obtienen los mismos resultados, <strong>fundamental para validar clínicamente</strong>.</p>
+      </div>
+    </div>
+
+    <div class="opp-item" data-anim data-d="7">
+      <div class="opp-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <div class="opp-content">
+        <h4>Foco en lo verdaderamente importante</h4>
+        <p>El equipo puede invertir más tiempo en <strong>mejorar la calidad de la cohorte, curar el dato y afinar la pregunta médica</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Límites y riesgos" data-block="2 · Oportunidades y límites">
+  <style>
+    /* Estilos para la lista de una sola columna (Compacta) */
+    .risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .risk-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #ffffff;
+      border: 1px solid #eaeaea;
+      border-left: 5px solid #d9534f;
+      border-radius: 8px;
+      padding: 12px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: transform 0.2s;
+    }
+    .risk-card:hover {
+      transform: translateX(5px);
+      border-left-color: #c0392b;
+    }
+    .risk-icon {
+      background: #fdf2f2;
+      color: #d9534f;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .risk-icon svg { width: 20px; height: 20px; }
+    .risk-content h4 {
+      margin: 0 0 2px 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 18px;
+      color: #c0392b;
+    }
+    .risk-content p {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.3;
+    }
+  </style>
+
+  
+  <div class="eyebrow" data-anim style="color:#d9534f; font-weight:bold;">Límites y riesgos</div>
+  <h1 class="slide-title" data-anim data-d="1" style="margin-bottom:10px;">Cosas a tener en cuenta</h1>
+  
+  <div class="risk-list">
+    <div class="risk-card" data-anim data-d="2">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+      <div class="risk-content"><h4>Caja negra</h4><p>Los ensamblados son difíciles de explicar; en clínica, la interpretabilidad es vital para justificar decisiones.</p></div>
+    </div>
+    
+    <div class="risk-card" data-anim data-d="3">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+      <div class="risk-content"><h4>Fuga de datos</h4><p>Si el diseño experimental falla, AutoML aprenderá del "ruido" y te dará un 0,99 de precisión tan falso como convincente.</p></div>
+    </div>
+    
+    <div class="risk-card" data-anim data-d="4">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h18"/></svg></div>
+      <div class="risk-content"><h4>Sesgos amplificados</h4><p>El algoritmo no conoce la ética; aprenderá los sesgos históricos de tu base de datos (edad, sexo, etnia) y los perpetuará.</p></div>
+    </div>
+    
+    <div class="risk-card" data-anim data-d="5">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div class="risk-content"><h4>Métrica engañosa</h4><p>En clases desbalanceadas, una alta precisión puede esconder un modelo que es incapaz de detectar a los pacientes enfermos.</p></div>
+    </div>
+    
+    <div class="risk-card" data-anim data-d="6">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg></div>
+      <div class="risk-content"><h4>Coste y cómputo</h4><p>La búsqueda exhaustiva no es gratis: consume tiempo, recursos en la nube y energía de forma desproporcionada.</p></div>
+    </div>
+    
+    <div class="risk-card" data-anim data-d="7">
+      <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="risk-content"><h4>Falsa sensación de rigor</h4><p>Que sea automático no implica que sea correcto; la supervisión experta es irreemplazable para la validación clínica.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="La regla de oro" data-block="2 · Oportunidades y límites">
+  <style>
+    /* Caja de cita elegante */
+    .quote-box {
+      background: #fdfaf7;
+      border: 1px solid #e2d3c1;
+      border-radius: 12px;
+      padding: 30px;
+      margin: 20px auto;
+      text-align: center;
+      max-width: 800px;
+    }
+    .quote-box .q {
+      font-size: 60px;
+      color: var(--gold);
+      font-family: serif;
+      line-height: 0;
+      display: block;
+      margin-bottom: 20px;
+    }
+    .quote-box p {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+      font-style: italic;
+      color: #333;
+      margin: 0;
+    }
+
+    /* Tarjetas de colaboración */
+    .split-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      margin-top: 30px;
+    }
+    .sc {
+      padding: 25px;
+      border-radius: 12px;
+      position: relative;
+    }
+    .sc.m { background: #f0f4f8; border-top: 4px solid var(--navy); }
+    .sc.h { background: #fdf2e9; border-top: 4px solid var(--orange); }
+    
+    .sc h4 {
+      font-family: "Playfair Display", Georgia, serif;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+    }
+    .sc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sc li {
+      margin-bottom: 10px;
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #444;
+    }
+    .sc li::before {
+      content: "•";
+      color: var(--gold);
+      font-weight: bold;
+    }
+  </style>
+
+  
+  <h1 class="slide-title" data-anim data-d="1">AutoML no sustituye el criterio: lo potencia</h1>
+  
+  <div class="quote-box" data-anim data-d="2">
+    <p><span class="q"></span>“AutoML te da el <span style="color:var(--gold); font-weight:bold;">mejor modelo posible con TUS datos</span>. Decidir si ese modelo es útil, justo y seguro para un paciente sigue siendo <span style="color:var(--gold); font-weight:bold;">humano</span>”.<span class="q" style="display:inline-block; transform:rotate(180deg); margin-left:10px;"></span></p>
+  </div>
+  
+  <div class="split-cards">
+    <div class="sc m" data-anim data-d="3">
+      <h4>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Lo que hace la máquina
+      </h4>
+      <ul>
+        <li>Probar miles de combinaciones de hiperparámetros.</li>
+        <li>Validar modelos de forma sistemática y sin fatiga.</li>
+        <li>Ordenar resultados por métricas de rendimiento.</li>
+      </ul>
+    </div>
+    
+    <div class="sc h" data-anim data-d="4">
+      <h4>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Lo que aportáis vosotros
+      </h4>
+      <ul>
+        <li>Plantear la pregunta clínica con rigor.</li>
+        <li>Definir la tolerancia al error (falsos positivos vs negativos).</li>
+        <li>Interpretar la ética y la aplicabilidad real.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIVIDER · BLOQUE 3 ===== -->
+<section class="slide divider" id="b3-div" data-title="Bloque 3" data-block="3 · Herramientas">
+  <div class="block-tag" data-anim>03</div>
+  <h1 data-anim data-d="1">El panorama de<br>herramientas</h1>
+  <span class="mins" data-anim data-d="2">Opciones Open-source</span>
+  <div class="bar-deco" data-anim data-d="3"></div>
+</section>
+
+<!-- ===== 13 · EL MAPA ===== -->
+<section class="slide" data-title="El mapa de herramientas" data-block="3 · Herramientas">
+  <style>
+    .mapx{--mx-gold:var(--gold,#C9A227);--mx-navy:var(--navy,#2E2E86);
+          --mx-ink:var(--ink,#2b2b2b);--mx-muted:#77778c;width:100%;}
+    .mapx-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;align-items:start;}
+    .mapx-panel{background:#fff;border-radius:18px;padding:20px 20px 18px;
+      box-shadow:0 12px 30px rgba(0,0,0,.08);border-top:4px solid var(--p);}
+    .mapx-panel.local{--p:var(--mx-gold);}
+    .mapx-panel.cloud{--p:var(--mx-navy);}
+    .mapx-ph{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;
+      padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,.07);}
+    .mapx-ph h4{margin:0;font-size:19px;color:var(--mx-ink);display:flex;align-items:center;gap:8px;}
+    .mapx-ph .sub{font-weight:400;font-size:13.5px;color:var(--mx-muted);}
+    .mapx-tag{width:26px;height:26px;border-radius:8px;display:inline-flex;
+      align-items:center;justify-content:center;background:color-mix(in srgb,var(--p) 15%,#fff);color:var(--p);}
+    .mapx-tag svg{width:16px;height:16px;}
+    .mapx-tool{display:flex;align-items:center;gap:13px;padding:9px 11px;border-radius:11px;
+      transition:background .2s ease,transform .2s ease;}
+    .mapx-tool:hover{background:rgba(0,0,0,.03);transform:translateX(3px);}
+    .mapx-tool.star{background:color-mix(in srgb,var(--mx-gold) 9%,#fff);
+      border:1px solid color-mix(in srgb,var(--mx-gold) 30%,#fff);}
+    .mapx-logo{flex:0 0 auto;width:42px;height:42px;border-radius:10px;background:#fff;
+      border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center;padding:5px;}
+    .mapx-logo img{max-width:100%;max-height:100%;object-fit:contain;}
+    .mapx-body{display:flex;flex-direction:column;gap:1px;min-width:0;}
+    .mapx-name{font-size:15.5px;font-weight:700;color:var(--mx-ink);display:flex;align-items:center;gap:7px;}
+    .mapx-star{font-size:12px;color:var(--mx-gold);}
+    .mapx-desc{font-size:13px;color:var(--mx-muted);line-height:1.35;}
+    .mapx-foot{margin-top:14px;font-size:13.5px;color:var(--mx-muted);display:flex;align-items:center;gap:7px;}
+    @media(max-width:900px){.mapx-grid{grid-template-columns:1fr;}}
+  </style>
+
+  
+  <h1 class="slide-title" data-anim data-d="1">Código abierto vs. cloud</h1>
+
+  <div class="mapx">
+    <div class="mapx-grid">
+
+      <!-- CÓDIGO ABIERTO -->
+      <div class="mapx-panel local" data-anim data-d="2">
+        <div class="mapx-ph">
+          <span class="mapx-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </span>
+          <h4>Código abierto</h4>
+          <span class="sub">(tu máquina / Colab)</span>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/auto-sklearn.png" alt="auto-sklearn"></div>
+          <div class="mapx-body"><span class="mapx-name">auto-sklearn</span><span class="mapx-desc">Bayesiano + meta-aprendizaje sobre scikit-learn</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/tpot.jpg" alt="TPOT"></div>
+          <div class="mapx-body"><span class="mapx-name">TPOT</span><span class="mapx-desc">Programación genética que "evoluciona" pipelines</span></div>
+        </div>
+
+        <div class="mapx-tool star">
+          <div class="mapx-logo"><img src="logos/h2o.jpg" alt="H2O AutoML"></div>
+          <div class="mapx-body"><span class="mapx-name">H2O AutoML <span class="mapx-star">★</span></span><span class="mapx-desc">Rápido, robusto, leaderboard y ensembles</span></div>
+        </div>
+
+        <div class="mapx-tool star">
+          <div class="mapx-logo"><img src="logos/autogluon.png" alt="AutoGluon"></div>
+          <div class="mapx-body"><span class="mapx-name">AutoGluon <span class="mapx-star">★</span></span><span class="mapx-desc">Tabular + texto/imagen, muy potente</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/flaml.png" alt="FLAML"></div>
+          <div class="mapx-body"><span class="mapx-name">FLAML</span><span class="mapx-desc">Ligero y económico (Microsoft)</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/pycaret.png" alt="PyCaret"></div>
+          <div class="mapx-body"><span class="mapx-name">PyCaret</span><span class="mapx-desc">Low-code, ideal para empezar y comparar</span></div>
+        </div>
+		<div class="mapx-foot"><span class="mapx-star">★</span> = mis recomendadas</div>
+      </div>
+
+      <!-- CLOUD -->
+      <div class="mapx-panel cloud" data-anim data-d="3">
+        <div class="mapx-ph">
+          <span class="mapx-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          </span>
+          <h4>Cloud</h4>
+          <span class="sub">(de pago)</span>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/vertexai.png" alt="Vertex AI"></div>
+          <div class="mapx-body"><span class="mapx-name">Vertex AI</span><span class="mapx-desc">Google Cloud</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/azure.png" alt="Azure ML"></div>
+          <div class="mapx-body"><span class="mapx-name">Azure ML</span><span class="mapx-desc">Microsoft</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/sagemaker.png" alt="SageMaker Autopilot"></div>
+          <div class="mapx-body"><span class="mapx-name">SageMaker Autopilot</span><span class="mapx-desc">AWS</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/datarobot.png" alt="DataRobot"></div>
+          <div class="mapx-body"><span class="mapx-name">DataRobot</span><span class="mapx-desc">Plataforma comercial</span></div>
+        </div>
+
+        <div class="mapx-tool">
+          <div class="mapx-logo"><img src="logos/h2o2.png" alt="H2O Driverless AI"></div>
+          <div class="mapx-body"><span class="mapx-name">H2O Driverless AI</span><span class="mapx-desc">Plataforma comercial</span></div>
+        </div>
+
+        
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 14 · auto-sklearn y TPOT ===== -->
+<section class="slide" data-title="auto-sklearn y TPOT" data-block="3 · Herramientas">
+  <style>
+    .tls{--tls-gold:var(--gold,#C9A227);--tls-orange:var(--orange,#E07B39);
+         --tls-green:var(--green,#2E9E6B);--tls-red:var(--red,#D64545);
+         --tls-ink:var(--ink,#2b2b2b);--tls-muted:#77778c;width:100%;}
+    .tls-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;}
+    .tls-card{background:#fff;border-radius:18px;padding:22px 24px;
+      box-shadow:0 12px 30px rgba(0,0,0,.08);border-top:4px solid var(--c);
+      transition:transform .3s ease,box-shadow .3s ease;}
+    .tls-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(0,0,0,.14);}
+    .tls-head{display:flex;align-items:center;gap:14px;margin-bottom:4px;}
+    .tls-logo{flex:0 0 auto;width:52px;height:52px;border-radius:12px;background:#fff;
+      border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;padding:6px;}
+    .tls-logo img{max-width:100%;max-height:100%;object-fit:contain;}
+    .tls-head h3{margin:0;font-size:24px;color:var(--c);line-height:1.1;}
+    .tls-meta{font-size:13px;color:var(--tls-muted);font-weight:600;margin-top:2px;}
+    .tls-feat{display:flex;gap:12px;margin-top:16px;}
+    .tls-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:flex;
+      align-items:center;justify-content:center;}
+    .tls-ic svg{width:19px;height:19px;}
+    .tls-ic.motor{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);}
+    .tls-ic.plus{background:color-mix(in srgb,var(--tls-green) 14%,#fff);color:var(--tls-green);}
+    .tls-ic.warn{background:color-mix(in srgb,var(--tls-red) 14%,#fff);color:var(--tls-red);}
+    .tls-ft{display:flex;flex-direction:column;gap:2px;}
+    .tls-ft b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--tls-muted);}
+    .tls-ft p{margin:0;font-size:14.5px;line-height:1.45;color:var(--tls-ink);}
+    @media(max-width:900px){.tls-grid{grid-template-columns:1fr;}}
+  </style>
+
+  <div class="eyebrow" data-anim>Herramientas · código abierto (1/2)</div>
+  <h1 class="slide-title" data-anim data-d="1">auto-sklearn y TPOT</h1>
+
+  <div class="tls">
+    <div class="tls-grid">
+
+      <!-- auto-sklearn -->
+      <div class="tls-card" data-anim data-d="2" style="--c:var(--tls-gold);">
+        <div class="tls-head">
+          <div class="tls-logo"><img src="logos/auto-sklearn.png" alt="auto-sklearn"></div>
+          <div>
+            <h3>auto-sklearn</h3>
+            <div class="tls-meta">Python · sobre todo tabular</div>
+          </div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic motor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <div class="tls-ft"><b>Motor</b><p>Optimización bayesiana + meta-aprendizaje: arranca con configuraciones que funcionaron en datasets parecidos.</p></div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="tls-ft"><b>Fuerte en</b><p>Integración total con scikit-learn; ensembles automáticos.</p></div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.5c.7-1.2 2.5-1.2 3.2 0l7.4 12.8c.7 1.2-.2 2.7-1.6 2.7H4.5c-1.4 0-2.3-1.5-1.6-2.7L10.3 3.5z"/><path d="M12 9v4M12 16h.01"/></svg></div>
+          <div class="tls-ft"><b>Ojo</b><p>Instalación algo delicada (mejor en Linux / Colab).</p></div>
+        </div>
+      </div>
+
+      <!-- TPOT -->
+      <div class="tls-card" data-anim data-d="3" style="--c:var(--tls-orange);">
+        <div class="tls-head">
+          <div class="tls-logo"><img src="logos/tpot.jpg" alt="TPOT"></div>
+          <div>
+            <h3>TPOT</h3>
+            <div class="tls-meta">Python · tabular</div>
+          </div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic motor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <div class="tls-ft"><b>Motor</b><p>Programación genética: "evoluciona" pipelines completos generación tras generación.</p></div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="tls-ft"><b>Fuerte en</b><p>Te devuelve el código del pipeline ganador, muy didáctico.</p></div>
+        </div>
+
+        <div class="tls-feat">
+          <div class="tls-ic warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.5c.7-1.2 2.5-1.2 3.2 0l7.4 12.8c.7 1.2-.2 2.7-1.6 2.7H4.5c-1.4 0-2.3-1.5-1.6-2.7L10.3 3.5z"/><path d="M12 9v4M12 16h.01"/></svg></div>
+          <div class="tls-ft"><b>Ojo</b><p>Puede ser lento; el enfoque evolutivo es menos predecible.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 15 · H2O AutoML y AutoGluon (recomendadas ★) ===== -->
+<section class="slide" data-title="H2O AutoML y AutoGluon" data-block="3 · Herramientas">
+  <style>
+    .rec{--rec-gold:var(--gold,#C9A227);--rec-orange:var(--orange,#E07B39);
+         --rec-ink:var(--ink,#2b2b2b);--rec-muted:#77778c;width:100%;}
+    .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;}
+    .rec-card{position:relative;background:#fff;border-radius:18px;padding:22px 22px 20px;
+      box-shadow:0 12px 30px rgba(0,0,0,.08);border-top:4px solid var(--c);
+      transition:transform .3s ease,box-shadow .3s ease;}
+    .rec-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(0,0,0,.14);}
+    .rec-star{position:absolute;top:16px;right:18px;font-size:18px;color:var(--rec-gold);}
+    .rec-head{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+    .rec-logo{flex:0 0 auto;width:52px;height:52px;border-radius:12px;background:#fff;
+      border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;padding:6px;}
+    .rec-logo img{max-width:100%;max-height:100%;object-fit:contain;}
+    .rec-head h3{margin:0;font-size:24px;color:var(--c);line-height:1.1;}
+    .rec-meta{font-size:12.5px;color:var(--rec-muted);line-height:1.4;
+      padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid rgba(0,0,0,.07);}
+    .rec .rec-feats{display:flex;flex-direction:column;gap:14px;margin-top:16px;}
+    .rec .rec-feat{display:flex !important;flex-direction:row !important;
+      align-items:flex-start;gap:12px;}
+    .rec .rec-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:flex;
+      align-items:center;justify-content:center;
+      background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);}
+    .rec .rec-ic svg{width:19px;height:19px;}
+    .rec .rec-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;}
+    .rec .rec-txt b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--rec-muted);}
+    .rec .rec-txt p{margin:0;font-size:14px;line-height:1.45;color:var(--rec-ink);}
+    @media(max-width:900px){.rec-grid{grid-template-columns:1fr;}}
+  </style>
+
+  <div class="eyebrow" data-anim>Herramientas · código abierto (2/2) — recomendadas ★</div>
+  <h1 class="slide-title" data-anim data-d="1">H2O AutoML y AutoGluon</h1>
+
+  <div class="rec">
+    <div class="rec-grid">
+
+      <!-- H2O AutoML -->
+      <div class="rec-card" data-anim data-d="2" style="--c:var(--rec-gold);">
+        <span class="rec-star">★</span>
+        <div class="rec-head">
+          <div class="rec-logo"><img src="logos/h2o.png" alt="H2O AutoML"></div>
+          <h3>H2O AutoML</h3>
+        </div>
+        <div class="rec-meta">Apache 2.0 (libre) · APIs: Python y R · Datos: tabulares</div>
+
+        <div class="rec-feats">
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+            <div class="rec-txt"><b>Leaderboard claro</b><p>Ordena todos los modelos por la métrica que elijas: fácil de leer.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <div class="rec-txt"><b>Variedad + ensembles</b><p>GBM, XGBoost, GLM, Random Forest, deep learning y stacked ensembles.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+            <div class="rec-txt"><b>Interfaz gráfica (Flow)</b><p>Cuaderno web propio: puedes usarlo sin escribir apenas código.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+            <div class="rec-txt"><b>Rápido y estable</b><p>Motor en Java muy optimizado; escala bien a datasets grandes.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <div class="rec-txt"><b>Interpretabilidad</b><p>Importancia de variables, SHAP y gráficos explicativos integrados.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AutoGluon -->
+      <div class="rec-card" data-anim data-d="3" style="--c:var(--rec-orange);">
+        <span class="rec-star">★</span>
+        <div class="rec-head">
+          <div class="rec-logo"><img src="logos/autogluon.png" alt="AutoGluon"></div>
+          <h3>AutoGluon</h3>
+        </div>
+        <div class="rec-meta">AWS (open source) · Apache 2.0 · Datos: tabular, texto e imagen</div>
+
+        <div class="rec-feats">
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+            <div class="rec-txt"><b>'fit()' y listo</b><p>Mínima configuración: rendimiento alto sin tocar nada.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+            <div class="rec-txt"><b>Multimodal</b><p>No solo tablas: también texto libre e imágenes (radiología, informes).</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 21V9M12 21V5M18 21v-8"/></svg></span>
+            <div class="rec-txt"><b>Stacking multicapa</b><p>Combina modelos en varias capas: suele ganar en tablas complejas.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2M18 9h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2M6 3h12v6a6 6 0 0 1-12 0V3zM9 21h6M12 15v6"/></svg></span>
+            <div class="rec-txt"><b>Muy buen rendimiento</b><p>Referencia en benchmarks de datos tabulares.</p></div>
+          </div>
+          <div class="rec-feat">
+            <span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+            <div class="rec-txt"><b>Presets de calidad</b><p>Elige entre rapidez o máxima precisión con un solo parámetro.</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 17 · COMPARATIVA ===== -->
+<section class="slide" data-title="Comparativa" data-block="3 · Herramientas">
+  <style>
+    .cmp{--cmp-gold:var(--gold,#C9A227);--cmp-orange:var(--orange,#E07B39);
+         --cmp-navy:var(--navy,#2E2E86);--cmp-ink:var(--ink,#2b2b2b);
+         --cmp-muted:#77778c;width:100%;}
+    .cmp-wrap{margin-top:16px;background:#fff;border-radius:16px;overflow:hidden;
+      box-shadow:0 12px 30px rgba(0,0,0,.08);}
+    .cmp table{width:100%;border-collapse:collapse;font-size:14.5px;}
+    .cmp thead th{padding:14px 12px;text-align:center;font-size:14px;color:#fff;
+      background:var(--cmp-navy);}
+    .cmp thead th:first-child{background:transparent;}
+    .cmp thead th.star{background:linear-gradient(180deg,var(--cmp-gold),#b8931f);position:relative;}
+    .cmp thead th .st{display:block;font-size:11px;font-weight:700;opacity:.95;margin-top:2px;}
+    .cmp tbody td{padding:11px 12px;text-align:center;border-top:1px solid rgba(0,0,0,.06);color:var(--cmp-ink);}
+    .cmp tbody td:first-child{text-align:left;font-weight:700;color:var(--cmp-ink);
+      background:#faf9f6;white-space:nowrap;}
+    .cmp tbody tr:nth-child(even) td{background:#fbfbfd;}
+    .cmp tbody tr:nth-child(even) td:first-child{background:#f5f4ef;}
+    .cmp td.hi{position:relative;font-weight:700;color:#8a6d10;
+      background:color-mix(in srgb,var(--cmp-gold) 12%,#fff) !important;}
+    .cmp td.hi::before{content:"✓";margin-right:5px;color:var(--cmp-gold);font-weight:900;}
+    .cmp-note{margin-top:16px;padding:15px 20px;border-radius:14px;
+      background:linear-gradient(90deg,color-mix(in srgb,var(--cmp-gold) 12%,#fff),color-mix(in srgb,var(--cmp-orange) 10%,#fff));
+      border:1px solid color-mix(in srgb,var(--cmp-gold) 28%,#fff);font-size:15px;line-height:1.5;color:var(--cmp-ink);}
+    .cmp-note .hl-gold{color:var(--cmp-gold);font-weight:700;}
+    .cmp-note .hl-peach{color:var(--cmp-orange);font-weight:700;}
+    .cmp-warn{margin-top:12px;display:flex;align-items:center;gap:13px;
+      padding:14px 20px;border-radius:14px;background:var(--cmp-navy);color:#fff;
+      font-size:14.5px;line-height:1.45;}
+    .cmp-warn .ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;
+      background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:var(--cmp-gold);}
+    .cmp-warn .ic svg{width:20px;height:20px;}
+    .cmp-warn b{color:var(--cmp-gold);}
+  </style>
+
+  <h1 class="slide-title" data-anim data-d="1">Comparativa</h1>
+
+  <div class="cmp">
+    <div class="cmp-wrap" data-anim data-d="2">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>auto-sklearn</th>
+            <th>TPOT</th>
+            <th class="star">H2O AutoML<span class="st">★ recomendada</span></th>
+            <th class="star">AutoGluon<span class="st">★ recomendada</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Lenguaje</td><td>Python</td><td>Python</td><td>Python / R</td><td>Python</td></tr>
+          <tr><td>Tipo de datos</td><td>Tabular</td><td>Tabular</td><td>Tabular</td><td class="hi">Tabular + texto/imagen</td></tr>
+          <tr><td>Facilidad de uso</td><td>Media</td><td>Media</td><td>Alta</td><td class="hi">Muy alta</td></tr>
+          <tr><td>Interpretabilidad</td><td>Media</td><td class="hi">Alta (da código)</td><td class="hi">Alta (SHAP)</td><td>Media</td></tr>
+          <tr><td>Rendimiento tabular</td><td>Bueno</td><td>Bueno</td><td>Muy bueno</td><td class="hi">Excelente</td></tr>
+          <tr><td>Curva de aprendizaje</td><td>Alta</td><td>Media</td><td>Baja</td><td class="hi">Muy baja</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cmp-note" data-anim data-d="3">
+      <strong>Regla práctica:</strong> si quieres control e interpretabilidad → <span class="hl-gold">H2O</span>. Si quieres el máximo rendimiento con mínimo esfuerzo → <span class="hl-peach">AutoGluon</span>.
+    </div>
+
+    <div class="cmp-warn" data-anim data-d="4">
+      <div class="ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div>
+        <b>Aun así, no son "cero código":</b> todas piden un mínimo de programación para cargar datos, lanzar el entrenamiento e interpretar resultados —y la interfaz gráfica de H2O exige saber de data science / ML para usarla bien—. Hoy por hoy ninguna es <b>plenamente accesible</b> a alguien sin base técnica.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIVIDER · BLOQUE 4 ===== -->
+<section class="slide divider" id="b4-div" data-title="Bloque 4" data-block="4 · Práctica en Colab">
+  <div class="block-tag" data-anim>04</div>
+  <h1 data-anim data-d="1">Práctica en Colab</h1>
+  <span class="mins" data-anim data-d="2">Demo con el dataset de diabetes + otro dataset</span>
+  <div class="bar-deco" data-anim data-d="3"></div>
+</section>
+
+<!-- ===== 18 · MONTAJE COLAB ===== -->
+<section class="slide" data-title="Montaje en Colab" data-block="4 · Práctica en Colab">
+  <style>
+    .clb{--clb-gold:var(--gold,#C9A227);--clb-orange:var(--orange,#E07B39);
+         --clb-navy:var(--navy,#2E2E86);--clb-ink:var(--ink,#2b2b2b);--clb-muted:#77778c;width:100%;}
+    .clb-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:16px;align-items:start;}
+    /* pasos */
+    .clb-steps{display:flex;flex-direction:column;gap:12px;}
+    .clb-step{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:14px;
+      padding:13px 16px;box-shadow:0 8px 22px rgba(0,0,0,.07);
+      transition:transform .25s ease,box-shadow .25s ease;}
+    .clb-step:hover{transform:translateX(4px);box-shadow:0 14px 30px rgba(0,0,0,.12);}
+    .clb-cn{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--clb-gold);
+      color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+    .clb-step b{display:block;font-size:15.5px;color:var(--clb-ink);margin-bottom:2px;}
+    .clb-step p{margin:0;font-size:13px;line-height:1.4;color:var(--clb-muted);}
+    .clb-step code{background:#f3f2ee;border-radius:6px;padding:1px 6px;font-size:12.5px;color:#8a6d10;}
+    /* botón colab */
+    .clb-btn{display:flex;align-items:center;gap:12px;margin-top:4px;text-decoration:none;
+      background:linear-gradient(135deg,#F9AB00,#F57C00);color:#fff;font-weight:700;font-size:16px;
+      padding:14px 20px;border-radius:14px;box-shadow:0 10px 26px rgba(245,124,0,.35);
+      transition:transform .25s ease,box-shadow .25s ease;}
+    .clb-btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(245,124,0,.45);}
+    .clb-btn .clogo{flex:0 0 auto;width:34px;height:34px;background:#fff;border-radius:9px;
+      display:flex;align-items:center;justify-content:center;}
+    .clb-btn .sub{display:block;font-size:12px;font-weight:600;opacity:.92;}
+    /* código */
+    .clb-code{background:#1e1e2e;border-radius:14px;padding:18px 20px;color:#e6e6f0;
+      font-family:'Fira Code',ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;
+      box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:auto;}
+    .clb-code .cm{color:#7f849c;}
+    .clb-code .kw{color:#f38ba8;}
+    .clb-code .fn{color:#89b4fa;}
+    .clb-code .st{color:#a6e3a1;}
+    /* nota + enlace */
+    .clb-note{margin-top:14px;display:flex;align-items:center;gap:13px;padding:14px 18px;border-radius:14px;
+      background:var(--clb-navy);color:#fff;font-size:14px;line-height:1.45;}
+    .clb-note .ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.14);
+      display:flex;align-items:center;justify-content:center;color:var(--clb-gold);}
+    .clb-note .ic svg{width:19px;height:19px;}
+    .clb-link{margin-top:12px;display:flex;align-items:center;gap:8px;justify-content:center;
+      font-size:15px;font-weight:700;color:var(--clb-ink);background:color-mix(in srgb,var(--clb-gold) 12%,#fff);
+      border:1px dashed color-mix(in srgb,var(--clb-gold) 40%,#fff);border-radius:12px;padding:12px 16px;}
+    .clb-link span{color:var(--clb-orange);}
+    @media(max-width:900px){.clb-grid{grid-template-columns:1fr;}}
+  </style>
+
+  
+  <h1 class="slide-title" data-anim data-d="1">Instrucciones</h1>
+
+  <div class="clb">
+    <div class="clb-grid">
+
+      <!-- Columna izquierda: pasos + botón -->
+      <div class="clb-steps" data-anim data-d="2">
+        <div class="clb-step"><div class="clb-cn">1</div><div><b>Abre Google Colab</b><p>Solo necesitas una cuenta de Google. Cero instalación local.</p></div></div>
+        <div class="clb-step"><div class="clb-cn">2</div><div><b>Instala la librería</b><p><code>!pip install autogluon.tabular[all]</code>. Tarda un poco la primera vez.</p></div></div>
+        <div class="clb-step"><div class="clb-cn">3</div><div><b>Carga el dataset</b><p>Pima Indians Diabetes: 768 pacientes, 8 variables clínicas, objetivo = diabetes sí/no.</p></div></div>
+        <div class="clb-step"><div class="clb-cn">4</div><div><b>Lanza AutoML</b><p>Le das los datos y la columna objetivo. Él prueba modelos y hace el resto.</p></div></div>
+
+        <a class="clb-btn" href="https://acesse.one/aw1c3es" target="_blank" rel="noopener">
+          <span class="clogo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="7.5" cy="12" r="4" stroke="#F9AB00" stroke-width="2.6"/><circle cx="16.5" cy="12" r="4" stroke="#F9AB00" stroke-width="2.6"/></svg>
+          </span>
+          <span>Abrir el notebook de la práctica<span class="sub">Se abre en Google Colab</span></span>
+        </a>
+      </div>
+
+      <!-- Columna derecha: código + nota -->
+      <div data-anim data-d="3">
+        <div class="clb-code">
+<span class="cm"># El núcleo en 4 líneas</span><br>
+<span class="kw">from</span> autogluon.tabular <span class="kw">import</span> TabularPredictor<br><br>
+predictor = <span class="fn">TabularPredictor</span>(label=<span class="st">"Outcome"</span>)<br>
+predictor.<span class="fn">fit</span>(train_data, time_limit=<span class="kw">120</span>)<br><br>
+predictor.<span class="fn">leaderboard</span>(test_data)
+        </div>
+
+        <div class="clb-link" data-anim data-d="4">
+          Enlace directo: <span>acesse.one/aw1c3es</span>
+        </div>
+
+        
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== 20 · GRACIAS + KAHOOT ===== -->
+<section class="slide" id="end" data-title="Gracias" data-block="5 · Cierre">
+  <div class="eyebrow" data-anim>Y para terminar</div>
+  <h1 data-anim data-d="1">¡Gracias!</h1>
+  <div class="kahoot" data-anim data-d="3">
+    
+    <div><div class="kt">Kahoot</div></div>
+  </div>
+  
+</section>
+
+</div><!-- /#stage -->
+</div><!-- /.stage-wrap -->
+
+<div id="dots"></div>
+<div class="edge" id="edgePrev">‹</div>
+<div class="edge" id="edgeNext">›</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var idx = 0;
+
+  var byId = function(id){ return slides.findIndex(function(s){return s.id===id;}); };
+  var gotoMap = {
+    b1: byId('b1-div'), b2: byId('b2-div'), b3: byId('b3-div'),
+    b4: byId('b4-div'), b5: byId('b5-div')
+  };
+
+  var dotsWrap = document.getElementById('dots');
+  slides.forEach(function(s,i){
+    var d = document.createElement('div');
+    d.className='dot';
+    d.title = s.getAttribute('data-title') || ('Diapositiva '+(i+1));
+    d.addEventListener('click', function(){ show(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.from(dotsWrap.children);
+
+  function show(n){
+    n = Math.max(0, Math.min(slides.length-1, n));
+    slides[idx].classList.remove('active');
+    idx = n;
+    var s = slides[idx];
+    s.classList.add('active');
+    s.querySelectorAll('[data-anim]').forEach(function(el){
+      el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+    });
+    dots.forEach(function(d,i){ d.classList.toggle('active', i===idx); });
+    document.getElementById('counter').textContent = (idx+1)+' / '+slides.length;
+    document.getElementById('progress').style.width = ((idx+1)/slides.length*100)+'%';
+    var ind = document.getElementById('block-indicator');
+    var label = s.getAttribute('data-block');
+    if(label){ ind.textContent = label; ind.style.opacity='1'; }
+    else { ind.style.opacity='0'; }
+  }
+  function next(){ show(idx+1); }
+  function prev(){ show(idx-1); }
+
+  document.getElementById('edgeNext').onclick = next;
+  document.getElementById('edgePrev').onclick = prev;
+  document.getElementById('homeBtn').onclick = function(){ show(1); };
+
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var key = el.getAttribute('data-goto');
+      if(gotoMap[key]!=null && gotoMap[key]>=0) show(gotoMap[key]);
+    });
+  });
+
+  document.addEventListener('keydown', function(e){
+    switch(e.key){
+      case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': show(0); break;
+      case 'End': show(slides.length-1); break;
+      case 'f': case 'F':
+        if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+        break;
+    }
+  });
+
+  function fit(){
+    var stage = document.getElementById('stage');
+    var pad = 40;
+    var s = Math.min((window.innerWidth-pad)/1280, (window.innerHeight-pad)/720);
+    stage.style.transform = 'scale('+s+')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  var tx=0;
+  document.addEventListener('touchstart', function(e){ tx=e.touches[0].clientX; });
+  document.addEventListener('touchend', function(e){
+    var dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50){ dx<0?next():prev(); }
+  });
+
+  /* ===== Ciclo de vida interactivo ===== */
+  var CYCLE = [
+    {t:'Recogida de datos', loop:false, x:'Reunir los datos crudos de sus fuentes: historia clínica, laboratorio, imágenes, registros. Aquí se define la pregunta y la variable objetivo. La calidad, la representatividad y los sesgos nacen en este punto.'},
+    {t:'Preprocesado', loop:true, x:'Limpiar el dato: valores ausentes, outliers, duplicados, unificar formatos, normalizar y codificar variables. Es donde se va la mayor parte del tiempo real de un proyecto.'},
+    {t:'Ingeniería de características', loop:true, x:'Crear, transformar y seleccionar las variables que aportan señal (ratios, agregados, discretizaciones) y reducir las que no. Aquí es donde más entra el conocimiento clínico.'},
+    {t:'Selección de algoritmo', loop:true, x:'Elegir qué familias de modelos probar (regresión logística, árboles, boosting, redes…) según el tipo de problema y de datos.'},
+    {t:'Entrenamiento', loop:true, x:'Ajustar el modelo con los datos de entrenamiento, normalmente con validación cruzada.'},
+    {t:'Ajuste de hiperparámetros', loop:true, x:'Buscar la mejor configuración del modelo (profundidad, learning rate, regularización…) mediante búsqueda en rejilla, aleatoria o bayesiana.'},
+    {t:'Evaluación', loop:true, x:'Medir el rendimiento con datos no vistos (AUC, sensibilidad, especificidad, matriz de confusión) y decidir si el modelo vuelve al bucle a mejorar o si ya está listo.'},
+    {t:'Predicción', loop:false, x:'Cuando el modelo está validado, se pone a predecir sobre casos nuevos: ahí es donde se toma la decisión clínica.'}
+  ];
+  var nodes = document.querySelectorAll('#ciclo .node');
+  function selectStep(k){
+    nodes.forEach(function(n){ n.classList.toggle('active', n.getAttribute('data-step')==String(k)); });
+    var c = CYCLE[k];
+    document.getElementById('cdTitle').textContent = c.t;
+    document.getElementById('cdText').textContent = c.x;
+    var badge = document.getElementById('cdBadge');
+    document.getElementById('cdTitle').appendChild(badge);
+    badge.style.display = c.loop ? 'inline-block' : 'none';
+  }
+  nodes.forEach(function(n){
+    n.addEventListener('click', function(){ selectStep(parseInt(n.getAttribute('data-step'),10)); });
+  });
+  selectStep(0);
+
+  show(0);
+});
+</script>
+</body>
+</html>
